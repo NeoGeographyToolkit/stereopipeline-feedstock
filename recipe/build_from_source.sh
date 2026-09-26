@@ -142,7 +142,7 @@ make install V=1 VERBOSE=1 > "$SRC_DIR/mv_install.log" 2>&1 || {
 # Requires a Fortran compiler (FC is set by conda's fortran-compiler package).
 # Installs a shared lib (libegm2008) and geoid rasters (tif, jp2) to share/geoids/.
 cd $SRC_DIR
-wget https://github.com/NeoGeographyToolkit/StereoPipeline/releases/download/geoid1.0/geoids.tgz > /dev/null 2>&1 # this is verbose
+wget https://github.com/NeoGeographyToolkit/StereoPipeline/releases/download/geoid2.0/geoids.tgz > /dev/null 2>&1 # this is verbose
 tar xzf geoids.tgz
 cd geoids
 if [ "$(uname)" = "Darwin" ]; then
@@ -156,7 +156,7 @@ fi
 # x86_64 gfortran wrapper pipes to clang as the assembler and loses the input
 # file with -pipe ("clang: error: no input files"). -pipe only affects build
 # speed (pipes vs temp files), so removing it is harmless on every platform; the
-# C/C++ clang compiler is unaffected, only gfortran's wrapper chokes.
+# C/C++ clang compiler is unaffected, only gfortran's wrapper fails.
 ${FC} ${FFLAGS//-pipe/} -fPIC -O3 -c interp_2p5min.f
 ${FC} ${LDFLAGS} ${LIB_FLAG} -o libegm2008${EXT} interp_2p5min.o
 # Install
