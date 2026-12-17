@@ -1,6 +1,10 @@
 # Ensure that the VW and ASP meta.yaml files are in sync with each other and with
-# ISIS. Dep versions are synced to ISIS 10.x environment.yml.
-{% set version = "3.7.0" %}
+# the asp_deps env the release is tested on. Our own packages (ale, usgscsm, isis,
+# opencv, theia, voxblox, texrecon, cgal_tools, libnabo, libpointmatcher, fgr,
+# s2p-subset, libelas, geoid) are prebuilt on nasa-ames-stereo-pipeline with build
+# strings ngt3.8.0_*. This recipe builds only ASP.
+# TODO(oalexan1): Sync the conda-forge pins below with the asp_deps union spec.
+{% set version = "3.8.0" %}
 
 package:
     name: stereo-pipeline
@@ -8,15 +12,12 @@ package:
 
 source:
   git_url: https://github.com/NeoGeographyToolkit/StereoPipeline.git
-  # 3d1953916 = a7568977e + two gated linux-aarch64 fixes: OpenMP (manual gomp
-  # setup like Mac) and SSE (disable x86-only -msse4.1 on aarch64 in
-  # src/asp/CMakeLists.txt). Both gated to APPLE/aarch64, so behavior-identical
-  # for linux-64/osx; all platforms build from this commit. 2026-06-05.
-  git_rev: 3d1953916
+  # The release tag.
+  git_rev: {{ version }}
 
 build:
-    number: 9
-    string: asp_9_{{ target_platform | replace("-", "_") }}          # glibc floor fix (add stdlib pin)
+    number: 0
+    string: ngt3.8.0_{{ target_platform | replace("-", "_") }}_{{ PKG_BUILDNUM }}
 
 requirements:
     build:
@@ -52,7 +53,7 @@ requirements:
         - libegl-devel     # [aarch64]
         - libopengl-devel  # [aarch64]
         - ld64_osx-64 # [osx and x86_64]
-        # ceres needs a variant with suitesparse support (for TheiaSfM).
+        # The SuiteSparse variant of ceres, the same as the theia package uses.
         - ceres-solver 2.2.0 h036b7f2_2  # [osx and arm64]
         - ceres-solver 2.2.0 haa0d064_2  # [osx and x86_64]
         - ceres-solver 2.2.0 h30ec75d_2  # [linux and not aarch64]
@@ -111,7 +112,7 @@ requirements:
         - libgdal 3.12.2
         - proj 9.7.*
         - fmt >=12.0    # no_spdlog forks don't need tight fmt pin
-        - libopencv >=4.12,<4.13
+        - libopencv 4.12.0 *ngt3.8.0_*
         - libpng >=1.6.34,<1.7
         - libprotobuf >=6,<7
         - libtiff >=4.5,<4.8
@@ -121,7 +122,7 @@ requirements:
         - mysql-connector-c # [linux]
         - nanoflann >=1.4.2,<1.5
         - nn
-        - opencv >=4.12,<4.13
+        - opencv 4.12.0 *ngt3.8.0_*
         - openssl >=3.5,<4
         - pcl >=1.15,<1.16
         - plio >=1.6.3
@@ -132,7 +133,7 @@ requirements:
         - qt6-main >=6,<7
         - qwt =6.3.0
         - spiceypy >=6,<7
-        - spiceql =1.3.0=asp*
+        - spiceql 1.9.0
         - sqlite >=3.46.0,<4
         - superlu
         - swig
@@ -148,22 +149,22 @@ requirements:
         - xorg-libx11
         - xorg-libxi
         - zlib
-        # Our custom-built packages from nasa-ames-stereo-pipeline channel.
-        # Pin build string =asp* so conda never swaps for conda-forge versions
-        # (conda-forge's spiceql has a buggy global ctor that crashes).
-        - ale =1.2.0=asp*
-        - usgscsm =2.0.2=asp*
-        - spiceql =1.3.0=asp*
-        - isis =10.0.0=asp*
-        - visionworkbench =3.7.0=asp*
-        # MultiView breakup: on aarch64 + osx-64 the cgal_tools + MultiView
-        # components are prebuilt conda packages (build.sh skips their inline
-        # build, detecting prebuilt libtheia in $PREFIX). theia,
-        # voxblox, texrecon (texrecon bundles the mve libs + rayint headers).
-        - cgal_tools  # [aarch64 or (osx and x86_64)]
-        - theia       # [aarch64 or (osx and x86_64)]
-        - voxblox     # [aarch64 or (osx and x86_64)]
-        - texrecon    # [aarch64 or (osx and x86_64)]
+        # Our packages from the nasa-ames-stereo-pipeline channel. The build
+        # string pin keeps conda from picking conda-forge versions.
+        - ale 2.0.0 *ngt3.8.0_*
+        - usgscsm 2.1.0 *ngt3.8.0_*
+        - isis 2026.12.07 *ngt3.8.0_*
+        - visionworkbench {{ version }} *ngt3.8.0_*
+        - theia * *ngt3.8.0_*
+        - voxblox * *ngt3.8.0_*
+        - texrecon * *ngt3.8.0_*
+        - cgal_tools * *ngt3.8.0_*
+        - libnabo * *ngt3.8.0_*
+        - libpointmatcher * *ngt3.8.0_*
+        - fgr * *ngt3.8.0_*
+        - s2p-subset * *ngt3.8.0_*
+        - libelas * *ngt3.8.0_*
+        - geoid 2.0 *ngt3.8.0_*
 
     run:
         # Synced with ISIS 10.x environment.yml (2026-03-30).
@@ -244,7 +245,7 @@ requirements:
         - libgdal 3.12.2
         - proj 9.7.*
         - fmt >=12.0    # no_spdlog forks don't need tight fmt pin
-        - libopencv >=4.12,<4.13
+        - libopencv 4.12.0 *ngt3.8.0_*
         - libpng >=1.6.34,<1.7
         - libprotobuf >=6,<7
         - libtiff >=4.5,<4.8
@@ -254,7 +255,7 @@ requirements:
         - mysql-connector-c # [linux]
         - nanoflann >=1.4.2,<1.5
         - nn
-        - opencv >=4.12,<4.13
+        - opencv 4.12.0 *ngt3.8.0_*
         - openssl >=3.5,<4
         - pcl >=1.15,<1.16
         - plio >=1.6.3
@@ -265,7 +266,7 @@ requirements:
         - qt6-main >=6,<7
         - qwt =6.3.0
         - spiceypy >=6,<7
-        - spiceql =1.3.0=asp*
+        - spiceql 1.9.0
         - sqlite >=3.46.0,<4
         - superlu
         - swig
@@ -280,17 +281,21 @@ requirements:
         - xorg-libx11
         - xorg-libxi
         - zlib
-        # Our custom-built packages from nasa-ames-stereo-pipeline channel.
-        # Pin build string =asp* so conda never swaps for conda-forge versions.
-        - ale =1.2.0=asp*
-        - usgscsm =2.0.2=asp*
-        - isis =10.0.0=asp*
-        - visionworkbench =3.7.0=asp*
-        # MultiView breakup (aarch64 + osx-64): prebuilt components, see host section.
-        - cgal_tools  # [aarch64 or (osx and x86_64)]
-        - theia       # [aarch64 or (osx and x86_64)]
-        - voxblox     # [aarch64 or (osx and x86_64)]
-        - texrecon    # [aarch64 or (osx and x86_64)]
+        # Our packages from the nasa-ames-stereo-pipeline channel, as in host.
+        - ale 2.0.0 *ngt3.8.0_*
+        - usgscsm 2.1.0 *ngt3.8.0_*
+        - isis 2026.12.07 *ngt3.8.0_*
+        - visionworkbench {{ version }} *ngt3.8.0_*
+        - theia * *ngt3.8.0_*
+        - voxblox * *ngt3.8.0_*
+        - texrecon * *ngt3.8.0_*
+        - cgal_tools * *ngt3.8.0_*
+        - libnabo * *ngt3.8.0_*
+        - libpointmatcher * *ngt3.8.0_*
+        - fgr * *ngt3.8.0_*
+        - s2p-subset * *ngt3.8.0_*
+        - libelas * *ngt3.8.0_*
+        - geoid 2.0 *ngt3.8.0_*
 
 test:
     commands:
