@@ -51,3 +51,33 @@ if [ "$(uname)" = "Linux" ]; then
         fi
     done
 fi
+
+# Set ISISROOT on environment activation, as ISIS PR 6180 does in the USGS ISIS
+# recipe. ISIS programs need it, and ASP finds the USGSCSM plugin with it. The
+# isis package of the 3.8.0 release lacks this hook, so ASP ships it. The file
+# names differ from the ones of the isis package, so both can be installed.
+mkdir -p "$PREFIX/etc/conda/activate.d" "$PREFIX/etc/conda/deactivate.d"
+cat > "$PREFIX/etc/conda/activate.d/stereo-pipeline-isisroot.sh" <<'EOS'
+#!/usr/bin/env sh
+export ISISROOT=$CONDA_PREFIX
+EOS
+cat > "$PREFIX/etc/conda/deactivate.d/stereo-pipeline-isisroot.sh" <<'EOS'
+#!/usr/bin/env sh
+unset ISISROOT
+EOS
+cat > "$PREFIX/etc/conda/activate.d/stereo-pipeline-isisroot.csh" <<'EOS'
+#!/usr/bin/env csh
+setenv ISISROOT $CONDA_PREFIX
+EOS
+cat > "$PREFIX/etc/conda/deactivate.d/stereo-pipeline-isisroot.csh" <<'EOS'
+#!/usr/bin/env csh
+unsetenv ISISROOT
+EOS
+cat > "$PREFIX/etc/conda/activate.d/stereo-pipeline-isisroot.fish" <<'EOS'
+#!/usr/bin/env fish
+set -gx ISISROOT $CONDA_PREFIX
+EOS
+cat > "$PREFIX/etc/conda/deactivate.d/stereo-pipeline-isisroot.fish" <<'EOS'
+#!/usr/bin/env fish
+set -e ISISROOT
+EOS

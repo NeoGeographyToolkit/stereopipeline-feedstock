@@ -299,7 +299,9 @@ requirements:
 
 test:
     commands:
-        - export ISISROOT=$PREFIX && stereo_pprc --version
+        # The activate.d hook from build.sh must set ISISROOT.
+        - test "$ISISROOT" = "$CONDA_PREFIX"
+        - stereo_pprc --version
 
 about:
     home: https://github.com/NeoGeographyToolkit/StereoPipeline
