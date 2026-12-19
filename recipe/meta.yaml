@@ -16,7 +16,7 @@ source:
   git_rev: {{ version }}
 
 build:
-    number: 0
+    number: 1
     string: ngt3.8.0_{{ target_platform | replace("-", "_") }}_{{ PKG_BUILDNUM }}
 
 requirements:
@@ -46,6 +46,10 @@ requirements:
         - git
         - wget
         - libunwind # [linux]
+        # The compilers are in host, so they use the host sysroot. Pin it to the
+        # glibc 2.17 floor. On aarch64 it otherwise resolves to 2.39.
+        - sysroot_linux-64 2.17  # [linux and not aarch64]
+        - sysroot_linux-aarch64 2.17  # [aarch64]
         - xorg-libxxf86vm # [linux]
         - mesa-libgl-devel-cos7-x86_64  # [linux and not aarch64]
         - libglvnd-cos7-x86_64          # [linux and not aarch64]
