@@ -22,6 +22,8 @@ build:
 requirements:
     build:
         - {{ stdlib('c') }}
+        # build.sh strips libtbbmalloc_proxy from the ELF files with patchelf
+        - patchelf  # [linux]
     host:
         # It is convenient to keep the tools in the host section so they
         # always exist in the environment.
