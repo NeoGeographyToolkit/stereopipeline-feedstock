@@ -22,7 +22,9 @@ build:
 requirements:
     build:
         - {{ stdlib('c') }}
-        # build.sh strips libtbbmalloc_proxy from the ELF files with patchelf
+        # Required on Linux. build.sh strips libtbbmalloc_proxy with it, and
+        # conda-build sets rpaths with it. Without it the build fails after
+        # the full compile.
         - patchelf  # [linux]
     host:
         # It is convenient to keep the tools in the host section so they
