@@ -3,7 +3,6 @@
 # opencv, theia, voxblox, texrecon, cgal_tools, libnabo, libpointmatcher, fgr,
 # s2p-subset, libelas, geoid) are prebuilt on nasa-ames-stereo-pipeline with build
 # strings ngt3.8.0_*. This recipe builds only ASP.
-# TODO(oalexan1): Sync the conda-forge pins below with the asp_deps union spec.
 {% set version = "3.8.0" %}
 
 package:
